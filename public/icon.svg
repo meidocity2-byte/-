@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JAGUAR">
+  <rect width="64" height="64" rx="14" fill="#0F172A" />
+  <rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#B88D48" stroke-width="1.5" stroke-opacity="0.7" />
+  <text x="32" y="42" text-anchor="middle" font-family="Cairo, Arial, sans-serif" font-size="32" font-weight="800" fill="#FFFFFF">J</text>
+  <rect x="20" y="48" width="24" height="2.5" rx="1.25" fill="#B88D48" />
+</svg>

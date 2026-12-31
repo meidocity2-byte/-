@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix JAGUAR — إدارة الشركات والأعمال",
+  "description": "نظام احترافي متكامل لإدارة الفواتير والمبيعات والمشتريات والمخازن والعملاء والموردين والأرباح مع إصدار فواتير PDF عربية وختم وتوقيع الشركة وحفظ سحابي آمن.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

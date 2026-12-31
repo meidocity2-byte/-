@@ -1,0 +1,401 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Hardened Global Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isFiniteNonNeg(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isFiniteNum(val) {
+      return (val is int || val is float);
+    }
+
+    function isPositiveNum(val) {
+      return (val is int || val is float) && val > 0;
+    }
+
+    function hasValidOwner(data, userId) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidConfigCore(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 16
+        && (data.vatRate is int || data.vatRate is float) && data.vatRate >= 0 && data.vatRate <= 100
+        && data.invoicePrefix is string && data.invoicePrefix.size() >= 1 && data.invoicePrefix.size() <= 16
+        && data.purchasePrefix is string && data.purchasePrefix.size() >= 1 && data.purchasePrefix.size() <= 16
+        && (data.nextInvoiceSeq is int || data.nextInvoiceSeq is float) && data.nextInvoiceSeq > 0
+        && (data.nextPurchaseSeq is int || data.nextPurchaseSeq is float) && data.nextPurchaseSeq > 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConfigText(data) {
+      return data.tagline is string && data.tagline.size() <= 160
+        && data.taxNumber is string && data.taxNumber.size() <= 60
+        && data.commercialReg is string && data.commercialReg.size() <= 60
+        && data.address is string && data.address.size() <= 240
+        && data.city is string && data.city.size() <= 80
+        && data.phone is string && data.phone.size() <= 40
+        && data.email is string && data.email.size() <= 120
+        && data.stampColor is string && data.stampColor.size() <= 20
+        && data.stampSubtitle is string && data.stampSubtitle.size() <= 80
+        && data.signerName is string && data.signerName.size() <= 100
+        && data.signerTitle is string && data.signerTitle.size() <= 100
+        && data.defaultTerms is string && data.defaultTerms.size() <= 500
+        && data.invoiceAccent is string && data.invoiceAccent.size() <= 20
+        && data.footerNote is string && data.footerNote.size() <= 300
+        && data.footerBankInfo is string && data.footerBankInfo.size() <= 260
+        && data.footerWebsite is string && data.footerWebsite.size() <= 120;
+    }
+
+    function isValidConfigDesign(data) {
+      return data.invoiceTemplate in ['royal-gold', 'emerald-split', 'obsidian-editorial', 'cobalt-corporate', 'sand-signature', 'slate-tech', 'crimson-prestige', 'teal-horizon', 'bronze-atelier', 'indigo-minimal', 'forest-heritage', 'pearl-executive']
+        && data.invoiceFont in ['Cairo', 'Tajawal', 'IBM Plex Sans Arabic', 'Almarai', 'Amiri', 'Readex Pro', 'Alexandria', 'Changa', 'Noto Kufi Arabic', 'El Messiri', 'Reem Kufi', 'Mada', 'Markazi Text', 'Lateef']
+        && (data.invoiceFontScale is int || data.invoiceFontScale is float) && data.invoiceFontScale >= 0.8 && data.invoiceFontScale <= 1.25
+        && data.headerLayout in ['template', 'banner', 'split', 'centered', 'minimal', 'card']
+        && data.headerPadding in ['compact', 'normal', 'spacious']
+        && (data.logoSize is int || data.logoSize is float) && data.logoSize >= 36 && data.logoSize <= 140
+        && data.logoShape in ['rounded', 'square', 'circle', 'none']
+        && (data.companyNameSize is int || data.companyNameSize is float) && data.companyNameSize >= 14 && data.companyNameSize <= 38
+        && (data.docTitleSize is int || data.docTitleSize is float) && data.docTitleSize >= 14 && data.docTitleSize <= 36
+        && (data.metaFontSize is int || data.metaFontSize is float) && data.metaFontSize >= 8 && data.metaFontSize <= 16
+        && (data.tableHeaderFontSize is int || data.tableHeaderFontSize is float) && data.tableHeaderFontSize >= 9 && data.tableHeaderFontSize <= 18
+        && (data.tableBodyFontSize is int || data.tableBodyFontSize is float) && data.tableBodyFontSize >= 9 && data.tableBodyFontSize <= 18
+        && (data.totalsFontSize is int || data.totalsFontSize is float) && data.totalsFontSize >= 10 && data.totalsFontSize <= 22
+        && (data.footerFontSize is int || data.footerFontSize is float) && data.footerFontSize >= 8 && data.footerFontSize <= 15
+        && data.tableStyle in ['striped', 'grid', 'minimal', 'elevated', 'ledger', 'classic-double', 'cards']
+        && data.tableDensity in ['compact', 'normal', 'spacious']
+        && data.tableHeaderStyle in ['primary', 'dark', 'soft', 'gradient', 'outlined', 'underline']
+        && data.tableBorderRadius in ['none', 'sm', 'md', 'lg']
+        && data.tableBorderTone in ['neutral', 'accent', 'primary']
+        && data.tableNumberAlign in ['left', 'center']
+        && (!('designExtras' in data) || (data.designExtras is map && data.designExtras.size() <= 20));
+    }
+
+    function isValidConfigFlags(data) {
+      return data.showHeaderTagline is bool
+        && data.showHeaderContact is bool
+        && data.showRowNumberCol is bool
+        && data.showRowDividers is bool
+        && data.showItemsSummaryBar is bool
+        && data.showSkuCol is bool
+        && data.showUnitCol is bool
+        && data.showDiscountCol is bool
+        && data.showQrCode is bool
+        && data.showSignature is bool
+        && data.showStamp is bool
+        && data.showWatermark is bool;
+    }
+
+    function isValidCompanyConfig(data, userId) {
+      return isValidConfigCore(data, userId)
+        && isValidConfigText(data)
+        && isValidConfigDesign(data)
+        && isValidConfigFlags(data);
+    }
+
+    function isValidCompanyBranding(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.logoDataUrl is string && data.logoDataUrl.size() <= 280000
+        && data.signatureDataUrl is string && data.signatureDataUrl.size() <= 220000
+        && data.stampDataUrl is string && data.stampDataUrl.size() <= 220000
+        && data.useGeneratedStamp is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWarehouse(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.isDefault is bool
+        && isOptionalString(data, 'code', 32)
+        && isOptionalString(data, 'location', 160)
+        && isOptionalString(data, 'managerName', 100)
+        && isOptionalString(data, 'notes', 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40
+        && data.warehouseId is string && isValidId(data.warehouseId)
+        && isFiniteNonNeg(data.costPrice)
+        && isFiniteNonNeg(data.salePrice)
+        && isFiniteNum(data.quantity)
+        && isFiniteNonNeg(data.minStock)
+        && isOptionalString(data, 'sku', 50)
+        && isOptionalString(data, 'category', 80)
+        && isOptionalString(data, 'barcode', 64)
+        && isOptionalString(data, 'notes', 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContact(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.type in ['customer', 'supplier']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isFiniteNum(data.openingBalance)
+        && isOptionalString(data, 'companyName', 120)
+        && isOptionalString(data, 'phone', 40)
+        && isOptionalString(data, 'email', 120)
+        && isOptionalString(data, 'taxNumber', 60)
+        && isOptionalString(data, 'address', 240)
+        && isOptionalString(data, 'notes', 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.type in ['sale', 'purchase']
+        && data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 40
+        && data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 140
+        && data.issueDate is string && data.issueDate.size() >= 8 && data.issueDate.size() <= 20
+        && data.status in ['draft', 'paid', 'partial', 'unpaid', 'cancelled']
+        && data.paymentMethod in ['cash', 'bank', 'card', 'credit']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map
+        && isFiniteNonNeg(data.subtotal)
+        && isFiniteNonNeg(data.discountAmount)
+        && isFiniteNonNeg(data.taxRate) && data.taxRate <= 100
+        && isFiniteNonNeg(data.taxAmount)
+        && isFiniteNonNeg(data.totalAmount)
+        && isFiniteNonNeg(data.paidAmount)
+        && isFiniteNonNeg(data.remainingAmount)
+        && isFiniteNonNeg(data.costTotal)
+        && isOptionalString(data, 'contactId', 128)
+        && isOptionalString(data, 'contactPhone', 40)
+        && isOptionalString(data, 'contactAddress', 240)
+        && isOptionalString(data, 'contactTaxNumber', 60)
+        && isOptionalString(data, 'warehouseId', 128)
+        && isOptionalString(data, 'dueDate', 20)
+        && isOptionalString(data, 'notes', 500)
+        && isOptionalString(data, 'terms', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.type in ['income', 'expense']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && isPositiveNum(data.amount)
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.paymentMethod in ['cash', 'bank', 'card', 'credit']
+        && data.referenceType in ['manual', 'invoice', 'purchase']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 240
+        && isOptionalString(data, 'referenceId', 128)
+        && isOptionalString(data, 'notes', 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockMovement(data, userId) {
+      return hasValidOwner(data, userId)
+        && data.productId is string && isValidId(data.productId)
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 140
+        && data.warehouseId is string && isValidId(data.warehouseId)
+        && data.type in ['in', 'out', 'adjust']
+        && isFiniteNum(data.quantityChange)
+        && isFiniteNum(data.quantityAfter)
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 200
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && isOptionalString(data, 'referenceId', 128)
+        && data.createdAt is timestamp;
+    }
+
+    // ---- User-Scoped Private Business Workspace ----
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /meta/config {
+        allow get: if isVerifiedOwner(userId);
+        allow create: if isVerifiedOwner(userId)
+          && isValidCompanyConfig(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'companyName', 'currency', 'vatRate', 'invoicePrefix', 'purchasePrefix', 'nextInvoiceSeq', 'nextPurchaseSeq', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'companyName', 'tagline', 'taxNumber', 'commercialReg', 'address', 'city', 'phone', 'email', 'currency', 'vatRate', 'invoicePrefix', 'purchasePrefix', 'nextInvoiceSeq', 'nextPurchaseSeq', 'stampColor', 'stampSubtitle', 'signerName', 'signerTitle', 'defaultTerms', 'invoiceTemplate', 'invoiceAccent', 'invoiceFont', 'invoiceFontScale', 'headerLayout', 'headerPadding', 'logoSize', 'logoShape', 'showHeaderTagline', 'showHeaderContact', 'companyNameSize', 'docTitleSize', 'metaFontSize', 'tableHeaderFontSize', 'tableBodyFontSize', 'totalsFontSize', 'footerFontSize', 'tableStyle', 'tableDensity', 'tableHeaderStyle', 'tableBorderRadius', 'tableBorderTone', 'tableNumberAlign', 'showRowNumberCol', 'showRowDividers', 'showItemsSummaryBar', 'showSkuCol', 'showUnitCol', 'showDiscountCol', 'showQrCode', 'showSignature', 'showStamp', 'showWatermark', 'footerNote', 'footerBankInfo', 'footerWebsite', 'designExtras', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidCompanyConfig(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['companyName', 'tagline', 'taxNumber', 'commercialReg', 'address', 'city', 'phone', 'email', 'currency', 'vatRate', 'invoicePrefix', 'purchasePrefix', 'nextInvoiceSeq', 'nextPurchaseSeq', 'stampColor', 'stampSubtitle', 'signerName', 'signerTitle', 'defaultTerms', 'invoiceTemplate', 'invoiceAccent', 'invoiceFont', 'invoiceFontScale', 'headerLayout', 'headerPadding', 'logoSize', 'logoShape', 'showHeaderTagline', 'showHeaderContact', 'companyNameSize', 'docTitleSize', 'metaFontSize', 'tableHeaderFontSize', 'tableBodyFontSize', 'totalsFontSize', 'footerFontSize', 'tableStyle', 'tableDensity', 'tableHeaderStyle', 'tableBorderRadius', 'tableBorderTone', 'tableNumberAlign', 'showRowNumberCol', 'showRowDividers', 'showItemsSummaryBar', 'showSkuCol', 'showUnitCol', 'showDiscountCol', 'showQrCode', 'showSignature', 'showStamp', 'showWatermark', 'footerNote', 'footerBankInfo', 'footerWebsite', 'designExtras', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /meta/branding {
+        allow get: if isVerifiedOwner(userId);
+        allow create: if isVerifiedOwner(userId)
+          && isValidCompanyBranding(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'logoDataUrl', 'signatureDataUrl', 'stampDataUrl', 'useGeneratedStamp', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'logoDataUrl', 'signatureDataUrl', 'stampDataUrl', 'useGeneratedStamp', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidCompanyBranding(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['logoDataUrl', 'signatureDataUrl', 'stampDataUrl', 'useGeneratedStamp', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /warehouses/{warehouseId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(warehouseId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(warehouseId)
+          && isValidWarehouse(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'name', 'isDefault', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'name', 'code', 'location', 'managerName', 'isDefault', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(warehouseId)
+          && isValidWarehouse(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'code', 'location', 'managerName', 'isDefault', 'notes', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(warehouseId);
+      }
+
+      match /products/{productId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(productId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(productId)
+          && isValidProduct(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'name', 'unit', 'warehouseId', 'costPrice', 'salePrice', 'quantity', 'minStock', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'name', 'sku', 'category', 'unit', 'warehouseId', 'costPrice', 'salePrice', 'quantity', 'minStock', 'barcode', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(productId)
+          && isValidProduct(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sku', 'category', 'unit', 'warehouseId', 'costPrice', 'salePrice', 'quantity', 'minStock', 'barcode', 'notes', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(productId);
+      }
+
+      match /contacts/{contactId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(contactId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(contactId)
+          && isValidContact(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'type', 'name', 'openingBalance', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'type', 'name', 'companyName', 'phone', 'email', 'taxNumber', 'address', 'openingBalance', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(contactId)
+          && isValidContact(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['type', 'name', 'companyName', 'phone', 'email', 'taxNumber', 'address', 'openingBalance', 'notes', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(contactId);
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(invoiceId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'type', 'invoiceNumber', 'contactName', 'issueDate', 'status', 'paymentMethod', 'items', 'subtotal', 'discountAmount', 'taxRate', 'taxAmount', 'totalAmount', 'paidAmount', 'remainingAmount', 'costTotal', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'type', 'invoiceNumber', 'contactId', 'contactName', 'contactPhone', 'contactAddress', 'contactTaxNumber', 'warehouseId', 'issueDate', 'dueDate', 'status', 'paymentMethod', 'items', 'subtotal', 'discountAmount', 'taxRate', 'taxAmount', 'totalAmount', 'paidAmount', 'remainingAmount', 'costTotal', 'notes', 'terms', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), userId)
+          && existing().status != 'cancelled'
+          && incoming().ownerId == existing().ownerId
+          && incoming().type == existing().type
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paidAmount', 'remainingAmount', 'paymentMethod', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['contactId', 'contactName', 'contactPhone', 'contactAddress', 'contactTaxNumber', 'warehouseId', 'issueDate', 'dueDate', 'status', 'paymentMethod', 'items', 'subtotal', 'discountAmount', 'taxRate', 'taxAmount', 'totalAmount', 'paidAmount', 'remainingAmount', 'costTotal', 'notes', 'terms', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(invoiceId);
+      }
+
+      match /transactions/{transactionId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(transactionId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'type', 'category', 'amount', 'date', 'paymentMethod', 'referenceType', 'description', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'type', 'category', 'amount', 'date', 'paymentMethod', 'referenceType', 'referenceId', 'description', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['type', 'category', 'amount', 'date', 'paymentMethod', 'description', 'notes', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(transactionId);
+      }
+
+      match /stockMovements/{movementId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(movementId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(movementId)
+          && isValidStockMovement(incoming(), userId)
+          && incoming().keys().hasAll(['ownerId', 'productId', 'productName', 'warehouseId', 'type', 'quantityChange', 'quantityAfter', 'reason', 'date', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'productId', 'productName', 'warehouseId', 'type', 'quantityChange', 'quantityAfter', 'reason', 'referenceId', 'date', 'createdAt'])
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(movementId);
+      }
+    }
+  }
+}

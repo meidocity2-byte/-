@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "CompanyConfig": {
+      "title": "CompanyConfig",
+      "description": "Company profile, tax settings, currency, and invoice numbering configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "taxNumber": { "type": "string", "maxLength": 60 },
+        "commercialReg": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "vatRate": { "type": "number" },
+        "invoicePrefix": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "purchasePrefix": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "nextInvoiceSeq": { "type": "number" },
+        "nextPurchaseSeq": { "type": "number" },
+        "stampColor": { "type": "string", "maxLength": 20 },
+        "stampSubtitle": { "type": "string", "maxLength": 80 },
+        "signerName": { "type": "string", "maxLength": 100 },
+        "signerTitle": { "type": "string", "maxLength": 100 },
+        "defaultTerms": { "type": "string", "maxLength": 500 },
+        "invoiceTemplate": { "type": "string", "enum": ["royal-gold", "emerald-split", "obsidian-editorial", "cobalt-corporate", "sand-signature", "slate-tech", "crimson-prestige", "teal-horizon", "bronze-atelier", "indigo-minimal", "forest-heritage", "pearl-executive"] },
+        "invoiceAccent": { "type": "string", "maxLength": 20 },
+        "invoiceFont": { "type": "string", "enum": ["Cairo", "Tajawal", "IBM Plex Sans Arabic", "Almarai", "Amiri", "Readex Pro", "Alexandria", "Changa", "Noto Kufi Arabic", "El Messiri", "Reem Kufi", "Mada", "Markazi Text", "Lateef"] },
+        "invoiceFontScale": { "type": "number" },
+        "headerLayout": { "type": "string", "enum": ["template", "banner", "split", "centered", "minimal", "card"] },
+        "headerPadding": { "type": "string", "enum": ["compact", "normal", "spacious"] },
+        "logoSize": { "type": "number" },
+        "logoShape": { "type": "string", "enum": ["rounded", "square", "circle", "none"] },
+        "showHeaderTagline": { "type": "boolean" },
+        "showHeaderContact": { "type": "boolean" },
+        "companyNameSize": { "type": "number" },
+        "docTitleSize": { "type": "number" },
+        "metaFontSize": { "type": "number" },
+        "tableHeaderFontSize": { "type": "number" },
+        "tableBodyFontSize": { "type": "number" },
+        "totalsFontSize": { "type": "number" },
+        "footerFontSize": { "type": "number" },
+        "tableStyle": { "type": "string", "enum": ["striped", "grid", "minimal", "elevated", "ledger", "classic-double", "cards"] },
+        "tableDensity": { "type": "string", "enum": ["compact", "normal", "spacious"] },
+        "tableHeaderStyle": { "type": "string", "enum": ["primary", "dark", "soft", "gradient", "outlined", "underline"] },
+        "tableBorderRadius": { "type": "string", "enum": ["none", "sm", "md", "lg"] },
+        "tableBorderTone": { "type": "string", "enum": ["neutral", "accent", "primary"] },
+        "tableNumberAlign": { "type": "string", "enum": ["left", "center"] },
+        "showRowNumberCol": { "type": "boolean" },
+        "showRowDividers": { "type": "boolean" },
+        "showItemsSummaryBar": { "type": "boolean" },
+        "showSkuCol": { "type": "boolean" },
+        "showUnitCol": { "type": "boolean" },
+        "showDiscountCol": { "type": "boolean" },
+        "showQrCode": { "type": "boolean" },
+        "showSignature": { "type": "boolean" },
+        "showStamp": { "type": "boolean" },
+        "showWatermark": { "type": "boolean" },
+        "footerNote": { "type": "string", "maxLength": 300 },
+        "footerBankInfo": { "type": "string", "maxLength": 260 },
+        "footerWebsite": { "type": "string", "maxLength": 120 },
+        "designExtras": { "type": "object", "description": "Optional granular header, logo, and row customization controls (up to 20 keys)." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "companyName", "currency", "vatRate", "invoicePrefix", "purchasePrefix", "nextInvoiceSeq", "nextPurchaseSeq", "updatedAt"]
+    },
+    "CompanyBranding": {
+      "title": "CompanyBranding",
+      "description": "Compressed data URLs for company logo, authorized signature, and official stamp.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "logoDataUrl": { "type": "string", "maxLength": 280000 },
+        "signatureDataUrl": { "type": "string", "maxLength": 220000 },
+        "stampDataUrl": { "type": "string", "maxLength": 220000 },
+        "useGeneratedStamp": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "logoDataUrl", "signatureDataUrl", "stampDataUrl", "useGeneratedStamp", "updatedAt"]
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "description": "Physical warehouse or storage location.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 32 },
+        "location": { "type": "string", "maxLength": 160 },
+        "managerName": { "type": "string", "maxLength": 100 },
+        "isDefault": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "isDefault", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory item stored inside a warehouse.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "sku": { "type": "string", "maxLength": 50 },
+        "category": { "type": "string", "maxLength": 80 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "warehouseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "costPrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "minStock": { "type": "number" },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "unit", "warehouseId", "costPrice", "salePrice", "quantity", "minStock", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Customer or supplier business contact.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["customer", "supplier"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "taxNumber": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 240 },
+        "openingBalance": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "name", "openingBalance", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Sales or purchase invoice with bounded line items.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["sale", "purchase"] },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactAddress": { "type": "string", "maxLength": 240 },
+        "contactTaxNumber": { "type": "string", "maxLength": 60 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "issueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["draft", "paid", "partial", "unpaid", "cancelled"] },
+        "paymentMethod": { "type": "string", "enum": ["cash", "bank", "card", "credit"] },
+        "items": { "type": "array", "description": "Up to 50 line items per invoice" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "costTotal": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "terms": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "invoiceNumber", "contactName", "issueDate", "status", "paymentMethod", "items", "subtotal", "discountAmount", "taxRate", "taxAmount", "totalAmount", "paidAmount", "remainingAmount", "costTotal", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial ledger record for revenue or expense.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "bank", "card", "credit"] },
+        "referenceType": { "type": "string", "enum": ["manual", "invoice", "purchase"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "category", "amount", "date", "paymentMethod", "referenceType", "description", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Inventory quantity change audit entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "warehouseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["in", "out", "adjust"] },
+        "quantityChange": { "type": "number" },
+        "quantityAfter": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "productId", "productName", "warehouseId", "type", "quantityChange", "quantityAfter", "reason", "date", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/meta/config": {
+      "schema": { "$ref": "#/entities/CompanyConfig" },
+      "description": "Private company configuration owned exclusively by userId."
+    },
+    "/users/{userId}/meta/branding": {
+      "schema": { "$ref": "#/entities/CompanyBranding" },
+      "description": "Private compressed logo, signature, and stamp data URLs owned exclusively by userId."
+    },
+    "/users/{userId}/warehouses/{warehouseId}": {
+      "schema": { "$ref": "#/entities/Warehouse" },
+      "description": "Warehouses belonging to userId."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Inventory items belonging to userId."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Customers and suppliers belonging to userId."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Sales and purchase invoices belonging to userId."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Expenses and revenues ledger belonging to userId."
+    },
+    "/users/{userId}/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Inventory stock movement history belonging to userId."
+    }
+  }
+}
